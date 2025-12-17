@@ -1,0 +1,8 @@
+#!/bin/bash
+gen_vx_mask G004 G004 conus_ca_lat.nc -type lat -thresh 'ge28&&le49.5' -name CONUS_CA_LAT
+gen_vx_mask conus_ca_lat.nc conus_ca_lat.nc conus_ca.nc -type lon -thresh 'ge-127&&le-115' -intersection -name CONUS_CA
+
+plot_data_plane conus_ca.nc conus_ca.ps 'name="CONUS_CA"; level="(*,*)";'
+
+module load imagemagick/7.0.8-7
+convert conus_ca.ps conus_ca.gif

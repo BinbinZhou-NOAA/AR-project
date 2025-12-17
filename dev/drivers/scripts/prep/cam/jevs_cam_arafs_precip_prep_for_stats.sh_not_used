@@ -1,0 +1,68 @@
+############################################################
+# This driver is to prepare the required ARFAS, GFS and CCPA
+# to gnerate verification stats
+# First version: 11/20/2025   by Binbin Zhou@Lynker 
+############################################################
+
+#PBS -N jevs_cam_arafs_precip_prep
+#PBS -j oe
+#PBS -q dev
+#PBS -S /bin/bash
+#PBS -A VERF-DEV
+#PBS -l walltime=01:00:00
+#PBS -l place=vscatter,select=1:ncpus=2:mem=10GB
+#PBS -l debug=true
+
+
+set -x 
+
+export OMP_NUM_THREADS=1
+
+export NET=evs
+export HOMEevs=${HOMEevs:-/lfs/h2/emc/vpppg/noscrub/binbin.zhou/AR_project_repo/AR-project}
+source $HOMEevs/versions/run.ver
+
+export STEP=prep
+export COMPONENT=cam
+export RUN=atmos
+export VERIF_CASE=precip
+export MODELNAME=arafs
+export KEEPDATA=YES
+export SENDMAIL=YES
+
+module reset
+module load prod_envir/${prod_envir_ver}
+source $HOMEevs/dev/modulefiles/$COMPONENT/${COMPONENT}_${STEP}.sh
+evs_ver_2d=$(echo $evs_ver | cut -d'.' -f1-2)
+
+export vhr=00
+
+export COMIN=/lfs/h2/emc/vpppg/noscrub/$USER/$NET/$evs_ver_2d
+export envir=prod
+export COMOUT=/lfs/h2/emc/vpppg/noscrub/$USER/$NET/$evs_ver_2d/$STEP/$COMPONENT
+export DATAROOT=/lfs/h2/emc/stmp/${USER}/evs_test/$envir/tmp
+export job=${PBS_JOBNAME:-jevs_${MODELNAME}_${VERIF_CASE}_${STEP}}
+export jobid=$job.${PBS_JOBID:-$$}
+export COMINarafs=/lfs/h2/emc/vpppg/noscrub/binbin.zhou/AR_project/ARAFS_output/ARAFS_NRT_2025
+export COMINgfs=/lfs/h2/emc/vpppg/noscrub/binbin.zhou/AR_project/ARAFS_output/ARAFS_NRT_2025
+export COMINccpa=/lfs/h2/emc/vpppg/noscrub/binbin.zhou/AR_project/ARAFS_output/ccpa/v4.2
+
+export prepare=yes
+export for_stats=yes
+export for_spatial=no
+
+export VDATE
+export MAILTO='binbin.zhou@noaa.gov'
+if [ -z "$MAILTO" ]; then
+   echo "MAILTO variable is not defined. Exiting without continuing."
+else
+#Retrospective runs for Nov of 2025
+YYYY=2025
+MM=11
+for DD in 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30; do
+  VDATE=$YYYY$MM$DD
+  ${HOMEevs}/jobs/JEVS_CAM_PREP
+done
+
+fi
+

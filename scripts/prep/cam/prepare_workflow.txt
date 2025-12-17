@@ -1,0 +1,48 @@
+EVS=/lfs/h2/emc/vpppg/noscrub/binbin.zhou/AR_project/EVS
+EVSscripts=$EVS/scripts/prep/cam
+1. Prepare input ARAFS files (get ARAFS 24h APCP) for spatial maps   
+ (1) Get Original ARAFS forecast files from Xingren or from HPSS 
+         output=/lfs/h2/emc/vpppg/noscrub/binbin.zhou/AR_project/ARAFS_output/ARAFS_NRT_2025/arafs.yyyymmdd/00
+     1.1 copy from Xingren:
+        cp /lfs/h2/emc/ptmp/xingren.wu/ARAFS/*.grb2 $output 
+     1.2 download from HPSS
+        $EVSscripts/get_ARAFS_from_HPSS.sh 
+ (2) Retrive 3hr APCP from the original arafs files
+        $EVSscripts/grab_APCP_from_arafs_and_gfs.sh arafs 
+        input and output directories are same 
+ (3) Run EVS prep driver script to get ARAFS 24h APCP : 
+          Run JOBS_CAM_PREP, which runs EVS/scripts/prep/cam/exevs_arafs_precip_prep.sh 
+     output directory: COMOUT=/lfs/h2/emc/vpppg/noscrub/binbin.zhou/evs/v2.0/prep/cam/atmos.$VDATE/arafs/precip/precip_mean24
+         
+2. Prepare input files (get GFS 24h APCP and 24h CCPA) for spatial maps for GFS and CCPA and stats job for GFS  
+ (1) Get CCPA original files from /com/ccpa/ccpa.vday
+     get_ccpa_from_com.sh
+     output directory:  /lfs/h2/emc/vpppg/noscrub/binbin.zhou/AR_project/ARAFS_output/ccpa/v4.2
+  if /com/ccpa/ccpa.vday not exits, get them from HPSS
+     get_ccpa_from_hpss.sh
+     output directory: /lfs/h2/emc/vpppg/noscrub/binbin.zhou/AR_project/ARAFS_output/ccpa/v4.2
+
+    NOTE: if for CCPA spatial map for ARAFS initiated on INITDATE, then the 5 VDATEs after the INITDATE need to be conducted
+      for example, if INITDATE=20251101,
+                   then get_ccpa_from_com.sh or  get_ccpa_from_hpss.sh 
+                         for VDATE=20251101, 20251102, 20251103, 20251104, 20251105, respectively
+
+ (2) Get GFS master files from Flux
+     run_grab_APCP_from_arafs_and_gfs.sh which runs grab_APCP_from_arafs_and_gfs.sh 
+     (1) first copy GFS master files from the flux directory 
+         The master flux files only contains PRATE field
+         output directory: /lfs/h2/emc/vpppg/noscrub/binbin.zhou/AR_project/ARAFS_output/ARAFS_NRT_2025/gfs.${INITDATE}/master
+     (2) then call $EXECevs/convert_prate_to_apcp.x to convert PRATE to APCP 
+         output directory: /lfs/h2/emc/vpppg/noscrub/binbin.zhou/AR_project/ARAFS_output/ARAFS_NRT_2025/gfs.${INITDATE}/master
+                         
+
+ (3) Run EVS prep driver (get 24h APCP for GFS and 24h CCPA)    
+      Run JOBS_CAM_PREP, which runs EVS/scripts/prep/cam/exevs_arafs_precip_prep.sh
+       output directory: /lfs/h2/emc/vpppg/noscrub/binbin.zhou/evs/v2.0/prep/cam/atmos.$VDATE/arafs/precip/precip_mean24
+       NOTE:  for GFS spatial map initiated on INITDATE, then the 5 VDATEs after the INITDATE need to be conducted
+     
+
+ if run stats job, det following virtual links 
+ (4) Run set_link_for_ccpa_24h_nc_files.sh 
+
+ (5) set_link_for_gfs_apcp24h_nc_files.sh
